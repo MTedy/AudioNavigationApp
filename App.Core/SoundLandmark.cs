@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace App.Core
 {
@@ -10,5 +11,8 @@ namespace App.Core
         public double X { get; set; }
         public double Y { get; set; }
         public string AudioFile { get; set; } = string.Empty;
+                
+        //pozycja nie zapisywana do JSON
+        [JsonIgnore] public Point2D Position => new(X, Y);
     }
 }

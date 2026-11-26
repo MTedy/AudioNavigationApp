@@ -1,59 +1,66 @@
 {
   "MapName": "Prezentacja: Slalom i Okluzja",
-  "Width": 1000,
-  "Height": 1000,
-  "PlayerStartX": 200,
-  "PlayerStartY": 500,
+  "Width": 50,
+  "Height": 50,
+  "PlayerStartX": 10,
+  "PlayerStartY": 25,
   "Landmarks": [
     {
       "Name": "Zegar (Cel)",
-      "X": 850,
-      "Y": 500,
+      "X": 42.5,
+      "Y": 25,
       "AudioFile": "zegar.wav"
     },
     {
       "Name": "Wentylator (Tło)",
-      "X": 500,
-      "Y": 200,
+      "X": 25,
+      "Y": 10,
       "AudioFile": "wentylator.wav"
     }
   ],
   "Walls": [
     {
-      "StartX": 100,
-      "StartY": 400,
-      "EndX": 950,
-      "EndY": 400
+      "StartX": 5,
+      "StartY": 20,
+      "EndX": 47.5,
+      "EndY": 20
     },
     {
-      "StartX": 100,
-      "StartY": 600,
-      "EndX": 950,
-      "EndY": 600
+      "StartX": 5,
+      "StartY": 30,
+      "EndX": 47.5,
+      "EndY": 30
     },
     {
-      "StartX": 100,
-      "StartY": 400,
-      "EndX": 100,
-      "EndY": 600
+      "StartX": 5,
+      "StartY": 20,
+      "EndX": 5,
+      "EndY": 30
     },
     {
-      "StartX": 950,
-      "StartY": 400,
-      "EndX": 950,
-      "EndY": 600
+      "StartX": 47.5,
+      "StartY": 20,
+      "EndX": 47.5,
+      "EndY": 30
     },
     {
-      "StartX": 450,
-      "StartY": 400,
-      "EndX": 450,
-      "EndY": 530
+      "StartX": 22.5,
+      "StartY": 20,
+      "EndX": 22.5,
+      "EndY": 26.5
     },
     {
-      "StartX": 700,
-      "StartY": 470,
-      "EndX": 700,
-      "EndY": 600
+      "StartX": 35,
+      "StartY": 23.5,
+      "EndX": 35,
+      "EndY": 30
     }
-  ]
+  ],
+
+  "Goal": {
+    "Name": "Zegar",
+    "X": 42.5,
+    "Y": 25,
+    "Radius": 1.5
+  }
 }

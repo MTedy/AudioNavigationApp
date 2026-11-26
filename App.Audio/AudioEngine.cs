@@ -7,6 +7,11 @@ namespace App.Audio
         private ALDevice _device;
         private ALContext _context;
 
+        //Zasięgi źródeł w metrach (2 i 800px / 20)
+        public const float DefaultReferenceDistance = 1f;
+        public const float DefaultMaxDistance = 40f;
+        public const float DefaultRolloffFactor = 0.5f;
+
         public void Initialize()
         {
             //Otwarcie domyślnego urządzenia audio
@@ -17,7 +22,7 @@ namespace App.Audio
             ALC.MakeContextCurrent(_context);
 
             //Model zasięgu dźwięku (liniowe wygaszanie z ograniczeniem)
-            AL.DistanceModel(ALDistanceModel.LinearDistanceClamped);
+            AL.DistanceModel(ALDistanceModel.ExponentDistanceClamped);
         }
 
         public void UpdateListener(double x,  double y, double rotationDegrees)
@@ -35,7 +40,7 @@ namespace App.Audio
         }
 
         //Tworzy zapętlone źródło dźwięku (punkt orientacyjny) w danym miejscu
-        public int AddLoopingSoundSource(string filePath, double x, double y)
+        public int AddLoopingSoundSource(string filePath, double x, double y, float referenceDistance = DefaultReferenceDistance, float maxDistance = DefaultMaxDistance)
         {
             if (!File.Exists(filePath)) return -1;
 
@@ -72,11 +77,11 @@ namespace App.Audio
             AL.Source(source, ALSource3f.Position, (float)x, 0f, (float)y);
 
             //Zasięg i tłumienie dźwięku w zależności od odległości
-            AL.Source(source, ALSourcef.ReferenceDistance, 2f);
+            AL.Source(source, ALSourcef.ReferenceDistance, referenceDistance);
 
-            AL.Source(source, ALSourcef.MaxDistance, 800f);
+            AL.Source(source, ALSourcef.MaxDistance, maxDistance);
 
-            AL.Source(source, ALSourcef.RolloffFactor, 1f);
+            AL.Source(source, ALSourcef.RolloffFactor, DefaultRolloffFactor);
 
             AL.SourcePlay(source);
 
@@ -102,7 +107,7 @@ namespace App.Audio
         }
 
         //Wczytanie dźwięku jednorazowego (np. odgłos uderzenia w ścianę)
-        public int LoadOneShotSound(string filePath)
+        public int LoadOneShotSound(string filePath, bool relativeToListener = false)
         {
             if (!File.Exists(filePath)) return -1;
 
@@ -134,7 +139,38 @@ namespace App.Audio
             AL.Source(source, ALSourcei.Buffer, buffer);
             AL.Source(source, ALSourceb.Looping, false);
 
+            //Jawne zasięgi
+            AL.Source(source, ALSourcef.ReferenceDistance, 1f);
+            AL.Source(source, ALSourcef.MaxDistance, DefaultMaxDistance);
+
+            //Dźwięk sukcesu
+            if (relativeToListener)
+            {
+                AL.Source(source, ALSourceb.SourceRelative, true);
+                AL.Source(source, ALSource3f.Position, 0f, 0f, 0f);
+                AL.Source(source, ALSourcef.RolloffFactor, 0f);
+            }
+
             return source;
+        }
+
+        //Zatrzymanie dźwięku
+        public void StopSound(int sourceId)
+        {
+            if (sourceId != -1)
+            {
+                AL.SourceStop(sourceId);
+            } 
+        }
+
+        //Odtworzenie dźwięku jednorazowego w podanym miejscu
+        public void PlaySoundAt(int sourceId, double x, double y)
+        {
+            if (sourceId != -1)
+            {
+                AL.Source(sourceId, ALSource3f.Position, (float)x, 0f, (float)y);
+                AL.SourcePlay(sourceId); 
+            }
         }
 
         //Odtworzenie dźwięku jednorazowego, jeśli jeszcze nie gra

@@ -1,300 +1,288 @@
-﻿using Avalonia.Controls;
-using Avalonia.Input;
+﻿using App.Audio;
 using App.Core;
-using System;
-using Avalonia.Threading;
-using System.IO;
-using System.Text.Json;
-using System.Data;
-using Avalonia.Media;
+using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
-using App.Audio;
+using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Threading;
+using System;
 using System.Collections.Generic;
-
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Text.Json;
 
 namespace App.UI;
 
 public partial class MainWindow : Window
 {
+    private readonly AudioEngine _audioEngine; //silnik dźwięku przestrzennego
+    private readonly DispatcherTimer _gameLoop;
+    private readonly Stopwatch _frameTimer = new Stopwatch();
 
-    private Map _currentMap;//Aktualnie wczytana mapa
-    private AudioEngine _audioEngine;//Silnik dźwięku przestrzennego
+    private GameWorld? _world; //świat gry (mapa + gracz), null jak mapa się nie wczyta
 
-    private Player _player;
-    private const double Speed = 2.0;//Prędkość chodzenia
-    private DispatcherTimer _gameLoop;
+    //stany klawiszy
+    private bool _isWPressed, _isSPressed, _isAPressed, _isDPressed; //Poruszanie WSAD
+    private bool _isQPressed, _isEPressed; //Obrót QE
 
-    //Stany klawiszy
-    private bool _isWPressed, _isSPressed, _isAPressed, _isDPressed;//poruszanie się WSAD
-    private bool _isQPressed, _isEPressed;//Obrót QE
+    private int _bumpSoundId = -1; //ID dźwięku odtwarzanego przy kontakcie ze ścianą
+    private int _successSoundId = -1; //ID dźwięku odtwarzanego po dojściu do celu
 
-    private int _bumpSoundId = -1;//Id dźwięku odtwarzanego przy zderzeniu ze ścianą
+    private readonly Dictionary<SoundLandmark, int> _loopingSounds = new Dictionary<SoundLandmark, int>(); //mapowanie punktu dźwiękowego
 
-    private Dictionary<SoundLandmark, int> _loopingSounds = new Dictionary<SoundLandmark, int>();//Mapowanie punktu dźwiękowego na jego źródło w OpenAL
-
-    //Wczytywanie mapy
-    private void LoadMap(string filePath)
-    {
-        if (File.Exists(filePath))
-        {
-            string json = File.ReadAllText(filePath);
-
-            _currentMap = JsonSerializer.Deserialize<Map>(json);
-
-            _player.X = _currentMap.PlayerStartX;
-            _player.Y = _currentMap.PlayerStartY;
-
-            //Rysowanie punkltów dźwiękowych
-            foreach (var landmark in _currentMap.Landmarks)
-            {
-                Ellipse dot = new Ellipse
-                {
-                    Width = 16,
-                    Height = 16,
-                    Fill = Brushes.LimeGreen
-                };
-
-                //Ustawianie kropki na odpowiednich współrzędnych
-                Canvas.SetLeft(dot, landmark.X - 8);
-                Canvas.SetTop(dot, landmark.Y - 8);
-
-                MainCanvas.Children.Add(dot);
-                //_audioEngine.AddLoopingSoundSource(landmark.AudioFile, landmark.X, landmark.Y);
-
-                int sourceId = _audioEngine.AddLoopingSoundSource(landmark.AudioFile, landmark.X, landmark.Y);
-                _loopingSounds.Add(landmark, sourceId);
-            }
-
-            if (_currentMap.Walls != null)
-            {
-                foreach (var wall in _currentMap.Walls)
-                {
-                    Line wallLine = new Line
-                    {
-                        StartPoint = new Avalonia.Point(wall.StartX, wall.StartY),
-                        EndPoint = new Avalonia.Point(wall.EndX, wall.EndY),
-                        Stroke = Brushes.Yellow,
-                        StrokeThickness = 4
-                    };
-
-                    MainCanvas.Children.Add(wallLine);
-                }
-            }
-        }
-    }
+    private const double PixelsPerMeter = 20.0; //Skla 1m = 20px
+    private const double BumpSoundDistance = 1.0; //odległość dźwięku uderzenia od gracza w kierunku ruchu
+    
 
     public MainWindow()
     {
         InitializeComponent();
 
-        //Ustawienie gracza na środku ekranu
-        _player = new Player { Rotation = 0 };
-
         _audioEngine = new AudioEngine();
         _audioEngine.Initialize();
 
         _bumpSoundId = _audioEngine.LoadOneShotSound("bump.wav");
+        _successSoundId = _audioEngine.LoadOneShotSound("sukces.wav", relativeToListener: true);
 
         LoadMap("poziom1.json");
-        
 
-        //Pętla gry (ok. 60 FPS)
+        //pętla gry
         _gameLoop = new DispatcherTimer();
         _gameLoop.Interval = TimeSpan.FromMilliseconds(16);
         _gameLoop.Tick += GameLoop_Tick;
+        _frameTimer.Start();
         _gameLoop.Start();
 
         UpdatePlayerUI();
     }
 
-    private void GameLoop_Tick(object? sender, EventArgs e)
+    //wczytywanie mapy
+    private void LoadMap(string filePath)
     {
-        //Obrót
-        if (_isQPressed) _player.Rotation -= 3;
-        if (_isEPressed) _player.Rotation += 3;
+        _world = null;
 
-        //Przeliczenie na radiany
-        double radians = _player.Rotation * Math.PI / 180.0;
-
-        //Zmienne na następną pozycję
-        double targetX = _player.X;
-        double targetY = _player.Y;
-
-        if (_isWPressed) //Krok w przód
+        if (!File.Exists(filePath))
         {
-            targetX += Math.Cos(radians) * Speed;
-            targetY += Math.Sin(radians) * Speed;
-        }
-        if (_isSPressed) //Krok w tył
-        {
-            targetX -= Math.Cos(radians) * Speed;
-            targetY -= Math.Sin(radians) * Speed;
-        }
-        if (_isAPressed) //Krok w lewo
-        {
-            targetX += Math.Cos(radians - Math.PI / 2) * Speed;
-            targetY += Math.Sin(radians - Math.PI / 2) * Speed;
-        }
-        if (_isDPressed) //Krok w prawo
-        {
-            targetX += Math.Cos(radians + Math.PI / 2) * Speed;
-            targetY += Math.Sin(radians + Math.PI / 2) * Speed;
+            TelemetryText.Text = $"Nie można wczytać mapy: {filePath}";
+            return;
         }
 
-        //Sprawdzenie kolizji ze ścianami przed wykonaniem ruchu
-        bool canMove = true;
-        if (_currentMap?.Walls != null)
+        string json = File.ReadAllText(filePath);
+        Map? map = JsonSerializer.Deserialize<Map>(json);
+
+        if (map == null)
         {
-            foreach (var wall in _currentMap.Walls)
+            TelemetryText.Text = $"Nie można wczytać mapy: {filePath}";
+            return;
+        }
+
+        string? error = map.Validate();
+        if (error != null)
+        {
+            TelemetryText.Text = $"Błędna mapa: {filePath}: {error}";
+            return;
+        }
+
+        _world = new GameWorld(map);
+
+        //Tytuł
+        Title = $"Nawigacja Audio - {map.MapName}";
+
+        //rysowanie celu
+        if (map.Goal != null)
+        {
+            double radiusPx = map.Goal.Radius * PixelsPerMeter;
+
+            Ellipse goalZone = new Ellipse
             {
-                if (LinesIntersect(_player.X, _player.Y, targetX, targetY, wall.StartX,  wall.StartY, wall.EndX, wall.EndY))
-                {
-                    canMove = false;
-                    _audioEngine.PlaySound(_bumpSoundId);
-                    break;
-                }
-            }
-        }
+                Width = radiusPx * 2,
+                Height = radiusPx * 2,
+                Stroke = Brushes.Gold,
+                StrokeThickness = 2
+            };
 
-        if (canMove)
-        {
-            _player.X = targetX;
-            _player.Y = targetY;
-        }
+            Canvas.SetLeft(goalZone, map.Goal.X * PixelsPerMeter - radiusPx);
+            Canvas.SetTop(goalZone, map.Goal.Y * PixelsPerMeter - radiusPx);
+            MainCanvas.Children.Add(goalZone);
 
-        //Ograniczenie gracza do granic mapy
-        if (_currentMap != null)
-        {
-            if (_player.X < 10) _player.X = 10;
-            if (_player.X > _currentMap.Width - 10) _player.X = _currentMap.Width - 10;
-            if (_player.Y < 10) _player.Y = 10;
-            if (_player.Y > _currentMap.Height - 10) _player.Y = _currentMap.Height - 10;
-        }
-
-        //Wyliczanie odległości i kąta do punktów dźwiękowych + aktualizacja tytułu okna
-        if (_currentMap != null)
-        {
-            string newTitle = $"X: {Math.Round(_player.X)} | Y: {Math.Round(_player.Y)} |";
-
-            foreach (var landmark in _currentMap.Landmarks)
+            Ellipse goalDot = new Ellipse
             {
-                double deltaX = landmark.X - _player.X;
-                double deltaY = landmark.Y - _player.Y;
+                Width = 6,
+                Height = 6,
+                Fill = Brushes.Gold
+            };
 
-                double distance = Math.Sqrt(deltaX * deltaX + deltaY * deltaY);
-
-                double absoluteAngle = Math.Atan2(deltaY, deltaX) * 180.0 / Math.PI;
-
-                double relativeAngle = absoluteAngle - _player.Rotation;
-                relativeAngle = (relativeAngle + 540) % 360 - 180;
-
-                newTitle += $"[{landmark.Name}: {Math.Round(distance)}m, {Math.Round(relativeAngle)}°] ";
-
-                if (_loopingSounds.TryGetValue(landmark, out int sourceId))
-                {
-                    //Sprawdzenie czy dźwięk jest zasłonięty ścianą (tłumienie + wirtualne przesunięcie źródła)
-                    bool isMufled = false;
-
-                    double virtualSoundX = landmark.X;
-                    double virtualSoundY = landmark.Y;
-
-                    if(_currentMap.Walls != null)
-                    {
-                        Wall closestIntersectingWall = null;
-                        double minWallDist = double.MaxValue;
-
-                        foreach (var wall in _currentMap.Walls)
-                        {
-                            if (LinesIntersect(_player.X, _player.Y, landmark.X, landmark.Y, wall.StartX, wall.StartY, wall.EndX, wall.EndY))
-                            {
-                                isMufled = true;
-
-                                //Wylicznie środka ściany do oceny jej odległości od gracza
-                                double midX = (wall.StartX + wall.EndX) / 2;
-                                double midY = (wall.StartY + wall.EndY) / 2;
-                                double distToWall = Math.Sqrt(Math.Pow(midX - _player.X, 2) + Math.Pow(midY - _player.Y, 2));
-
-                                if (distToWall < minWallDist)
-                                {
-                                    minWallDist = distToWall;
-                                    closestIntersectingWall = wall;
-                                }                                
-                            }
-                        }
-                        
-                        if (closestIntersectingWall != null)
-                        {
-                            var wall = closestIntersectingWall;
-
-                            //Obliczanie dyfracji
-                            double distToStart = Math.Sqrt(Math.Pow(wall.StartX - _player.X, 2) + Math.Pow(wall.StartY - _player.Y, 2));
-                            double distToEnd = Math.Sqrt(Math.Pow(wall.EndX - _player.X, 2) + Math.Pow(wall.EndY - _player.Y, 2));
-
-                            //Sprawdzanie warunku czy koniec ściany nie wbija sie w inną ścianę
-                            bool isStartFree = IsEndpointFree(wall.StartX, wall.StartY, _currentMap.Walls, wall);
-                            bool isEndFree = IsEndpointFree(wall.EndX, wall.EndY, _currentMap.Walls, wall);
-
-                            //Wektor kierunkowy ściany
-                            double wallDx = wall.EndX - wall.StartX;
-                            double wallDy = wall.EndY - wall.StartY;
-                            double wallLen = Math.Sqrt(wallDx * wallDx + wallDy * wallDy);
-
-                            if (wallLen > 0 && (isStartFree || isEndFree))
-                            {
-                                //Znormalizowany wektor
-                                double nx = wallDx / wallLen;
-                                double ny = wallDy / wallLen;
-
-                                double offset = 50.0;
-
-                                //Logika wyboru "lepszego" końca
-                                bool chooseStart = false;
-                                if (isStartFree && isEndFree)
-                                {
-                                    chooseStart = distToStart < distToEnd; //Oba wolne - bierzemy bliższy
-                                }
-                                else if (isStartFree) chooseStart = true; //Tylko start jest wolny
-                                else chooseStart = false; //Tylko koniec jest wolny
-
-                                if (chooseStart)
-                                {
-                                    virtualSoundX = wall.StartX - nx * offset;
-                                    virtualSoundY = wall.StartY - ny * offset;
-                                }
-                                else
-                                {
-                                    virtualSoundX = wall.EndX + nx * offset;
-                                    virtualSoundY = wall.EndY + ny * offset;
-                                }
-                            }
-                        }
-                    }
-
-                    _audioEngine.SetSourceVolume(sourceId, isMufled ? 0.2f : 1.0f);
-                    _audioEngine.UpdateSourcePosition(sourceId, virtualSoundX, virtualSoundY);
-                }
-            }
-
-            Title = newTitle;
+            Canvas.SetLeft(goalDot, map.Goal.X * PixelsPerMeter - 3);
+            Canvas.SetTop(goalDot, map.Goal.Y * PixelsPerMeter - 3);
+            MainCanvas.Children.Add(goalDot);
         }
 
+        //Rysowanie punktów dźwiękowych
+        foreach (var landmark  in map.Landmarks)
+        {
+            Ellipse dot = new Ellipse
+            {
+                Width = 16,
+                Height = 16,
+                Fill = Brushes.LimeGreen
+            };
+
+            //ustawienie kropki
+            Canvas.SetLeft(dot, landmark.X * PixelsPerMeter - 8);
+            Canvas.SetTop(dot, landmark.Y * PixelsPerMeter - 8);
+
+            MainCanvas.Children.Add(dot);
+
+            int sourceId = _audioEngine.AddLoopingSoundSource(landmark.AudioFile, landmark.X, landmark.Y);
+            _loopingSounds.Add(landmark, sourceId);
+        }
+
+        //Rysowanie ścian
+        foreach (var wall in  map.Walls)
+        {
+            Line wallLine = new Line
+            {
+                StartPoint = new Avalonia.Point(wall.StartX * PixelsPerMeter, wall.StartY * PixelsPerMeter),
+                EndPoint = new Avalonia.Point(wall.EndX * PixelsPerMeter, wall.EndY * PixelsPerMeter),
+                Stroke = Brushes.Yellow,
+                StrokeThickness = 4
+            };
+
+            MainCanvas.Children.Add(wallLine);
+        }
+    }
+
+    private void GameLoop_Tick(object?  sender, EventArgs e)
+    {
+        double deltaTime = _frameTimer.Elapsed.TotalSeconds;
+        _frameTimer.Restart();
+
+        if (_world == null) return;
+
+        var input = new MovementInput(
+            Forward: _isWPressed,
+            Backward: _isSPressed,
+            StrafeLeft: _isAPressed,
+            StrafeRight: _isDPressed,
+            TurnLeft: _isQPressed,
+            TurnRight: _isEPressed);
+
+        _world.Update(deltaTime, input);        
+
+        Player player = _world.Player;
+
+        //sluchacz najpierw, tak aby dżwieki grały względem nowej pozycji
+        UpdateSoundSources();
+
+        //dźwięk w momencie uderzenia
+        if (_world.JustBumped)
+        {
+            Point2D bumpPoint = player.Position + _world.BumpDirection * BumpSoundDistance;
+            _audioEngine.PlaySoundAt(_bumpSoundId, bumpPoint.X, bumpPoint.Y);
+        }
+
+        //dojście do celu
+        if (_world.JustReachedGoal)
+        {
+            foreach (int sourceId in _loopingSounds.Values)
+                _audioEngine.StopSound(sourceId);
+
+            _audioEngine.PlaySound(_successSoundId);
+        }
+
+        UpdateTelemetry();        
 
         if (_isWPressed || _isSPressed || _isAPressed || _isDPressed || _isQPressed || _isEPressed)
         {
             UpdatePlayerUI();
-        }
+        }      
+    }
 
-        if (_audioEngine != null)
+    //pozycja słuchacza oraz pozycja i głośność źródeł (okluzja i dyfrakcja)
+    private void UpdateSoundSources()
+    {
+        if (_world == null) return;
+
+        Player player = _world.Player;
+
+        _audioEngine.UpdateListener(player.X, player.Y, player.Rotation);
+
+        foreach (var landmark in _world.Map.Landmarks)
         {
-            _audioEngine.UpdateListener(_player.X, _player.Y, _player.Rotation);
+            if (_loopingSounds.TryGetValue(landmark, out int sourceId))
+            {
+                SoundPath path = SoundPropagation.Compute(player.Position, landmark.Position, _world.Map.Walls);
+
+                _audioEngine.SetSourceVolume(sourceId, (float)path.Gain);
+                _audioEngine.UpdateSourcePosition(sourceId, path.VirtualPosition.X, path.VirtualPosition.Y);
+            }
         }
     }
-     
-        
+
+    //telemetria dla widzącego opiekuna
+    private void UpdateTelemetry()
+    {
+        if (_world == null) return;
+
+        if (_world.IsGoalReached)
+        {
+            TelemetryText.Text = "Cel osiągnięty! R - zagraj ponownie";
+            return;
+        }
+
+        Player player = _world.Player;
+
+        var telemetry = new StringBuilder();
+        telemetry.AppendLine($"X: {player.X:F1} m | Y: {player.Y:F1} m | Kąt: {Math.Round(player.Rotation)}° | Ściany: {_world.Map.Walls.Count}");
+
+        if (_world.Goal != null)
+        {
+            double goalDistance = player.Position.DistanceTo(_world.Goal.Position);
+            double goalAngle = player.RelativeAngleTo(_world.Goal.Position);
+
+            telemetry.AppendLine($"CEL {_world.Goal.Name}: {goalDistance:F1} m, {Math.Round(goalAngle)}°");
+        }
+
+        foreach (var landmark in _world.Map.Landmarks)
+        {
+            double distance = player.Position.DistanceTo(landmark.Position);
+            double angle = player.RelativeAngleTo(landmark.Position);
+
+            telemetry.AppendLine($"{landmark.Name}: {distance:F1} m, {Math.Round(angle)}°");
+        }
+
+        TelemetryText.Text = telemetry.ToString();
+    }
+
+    //restart mapy po dojściu do celu
+    private void RestartGame()
+    {
+        if (_world == null) return;
+
+        _audioEngine.StopSound(_successSoundId);
+        _world.Reset();
+
+        //najpierw nowa pozycja i głośność źródeł, dopiero potem włączenie pętli
+        UpdateSoundSources();
+
+        foreach (int sourceId in _loopingSounds.Values)
+            _audioEngine.PlaySound(sourceId);
+
+        UpdateTelemetry();
+        UpdatePlayerUI();
+    }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
+
+        //R działa tylko po dojściu do celu (leży obok E, łatwo trafić przypadkiem)
+        if (e.Key == Key.R && _world != null && _world.IsGoalReached)
+        {
+            RestartGame();
+            return;
+        }
 
         UpdateKeyState(e.Key, true);
     }
@@ -306,7 +294,7 @@ public partial class MainWindow : Window
         UpdateKeyState(e.Key, false);
     }
 
-    //Zapisanie stanu wciśnięcia/zwolnienia klawisza ruchu lub obrotu
+    //zapisanie stanu klawisza ruchu
     private void UpdateKeyState(Key key, bool isPressed)
     {
         switch (key)
@@ -322,68 +310,35 @@ public partial class MainWindow : Window
 
     private void UpdatePlayerUI()
     {
-        //Przesunięcie kropki na Canvasie
-        Canvas.SetLeft(PlayerDot, _player.X - 10);
-        Canvas.SetTop(PlayerDot, _player.Y - 10);
+        if (_world == null) return;
 
-        //Rysowanie kreski wyznaczającej kierunek patrzenia
-        double radians = _player.Rotation * Math.PI / 180.0;
+        Player player = _world.Player;
 
-        PlayerDirection.StartPoint = new Avalonia.Point(_player.X, _player.Y);
+        //Pozycja gracza na radarze w px
+        double playerPxX = player.X * PixelsPerMeter;
+        double playerPxY = player.Y * PixelsPerMeter;
 
-        double endX = _player.X + Math.Cos(radians) * 30;
-        double endY = _player.Y + Math.Sin(radians) * 30;
+        //przesunięcie kropki
+        Canvas.SetLeft(PlayerDot, playerPxX - 10);
+        Canvas.SetTop(PlayerDot, playerPxY - 10);
+
+        //rysowanie kreski(kierunek patrzenia)
+        double radians = player.Rotation * Math.PI / 180.0;
+
+        PlayerDirection.StartPoint = new Avalonia.Point(playerPxX, playerPxY);
+
+        double endX = playerPxX + Math.Cos(radians) * 30;
+        double endY = playerPxY + Math.Sin(radians) * 30;
         PlayerDirection.EndPoint = new Avalonia.Point(endX, endY);
 
-        Title = $"Nawigacja Audio - X: {Math.Round(_player.X)} | Y: {Math.Round(_player.Y)} | Kąt: {_player.Rotation}° | Ściany: {_currentMap.Walls?.Count ?? 0}";
-
-        //Pobranie aktualnego wymiaru okna do wyznaczenia jego środka
+        //pobranie aktualnego wymiaru okna do wyznaczenia jego środka
         double windowCenterX = Bounds.Width / 2;
         double windowCenterY = Bounds.Height / 2;
 
-        //Wyśrodkowanie widoku
+        //wyśrodkowanie widoku
         MainCanvas.RenderTransform = new TranslateTransform(
-            windowCenterX - _player.X,
-            windowCenterY - _player.Y
-        );
-    }
-
-    //Sprawdzenie przecięcia dwóch odcinków - wykrywanie kolizji ze ścianą i zasłonięcia dźwięku
-    private bool LinesIntersect(double p1x, double p1y, double p2x, double p2y, double p3x, double p3y, double p4x, double p4y)
-    {
-        double denominator = (p4y - p3y) * (p2x - p1x) - (p4x - p3x) * (p2y - p1y);
-
-        if (Math.Abs(denominator) < 0.0001)
-            return false;
-
-        double ua = ((p4x - p3x) * (p1y - p3y) - (p4y - p3y) * (p1x - p3x)) / denominator;
-        double ub = ((p2x - p1x) * (p1y - p3y) - (p2y - p1y) * (p1x - p3x)) / denominator;
-
-        return (ua >= 0 && ua <= 1 && ub >= 0 && ub <= 1);
-    }
-
-    //Sprawdzanie czy koniec ściany jest wolny
-    private bool IsEndpointFree (double px, double py, List<Wall> allWalls, Wall currentWall)
-    {
-        foreach (var wall in allWalls)
-        {
-            if (wall == currentWall) continue;
-
-            double distToStart = Math.Sqrt(Math.Pow(px - wall.StartX, 2) + Math.Pow(py - wall.StartY, 2));
-            double distToEnd = Math.Sqrt(Math.Pow(px - wall.EndX, 2) + Math.Pow(py - wall.EndY, 2));
-
-            if (distToStart < 1.0 || distToEnd < 1.0)
-            {
-                continue; //Narożnik w kształcie litery L
-            }
-
-            double wallLenght = Math.Sqrt(Math.Pow(wall.EndX - wall.StartX, 2) + Math.Pow(wall.EndY  - wall.StartY, 2));
-
-            if (Math.Abs((distToStart + distToEnd) - wallLenght) < 1.0)
-            {
-                return false; //Ściany łączą się tworząc literę T
-            }
-        }
-        return true; //Punkt jest wolny
+            windowCenterX - playerPxX,
+            windowCenterY - playerPxY
+            );
     }
 }
