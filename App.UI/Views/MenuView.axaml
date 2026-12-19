@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="App.UI.MenuView"
+             AutomationProperties.AccessibilityView="Raw">
+    <!-- menu czyta nasza mowa (NVDA albo SAPI) - dla czytnika ekranu ukryte, żeby nie czytał podwójnie -->
+    <StackPanel Margin="24" AutomationProperties.AccessibilityView="Raw">
+        <TextBlock Name="TitleText" FontSize="26" Foreground="White" Margin="0,0,0,8"
+                   AutomationProperties.AccessibilityView="Raw"/>
+        <TextBlock Name="NoticeText" FontSize="16" Foreground="Orange" IsVisible="False"
+                   AutomationProperties.AccessibilityView="Raw"/>
+        <StackPanel Name="ItemsPanel" Margin="0,8,0,0" AutomationProperties.AccessibilityView="Raw"/>
+        <TextBlock Text="Strzałki – wybór, Enter – zatwierdź, F1 – pomoc, Ctrl – cisza"
+                   Foreground="Gray" Margin="0,16,0,0"
+                   AutomationProperties.AccessibilityView="Raw"/>
+    </StackPanel>
+</UserControl>

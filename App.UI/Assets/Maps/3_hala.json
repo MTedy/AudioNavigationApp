@@ -1,0 +1,145 @@
+{
+  "MapName": "Prezentacja: Slalom i Okluzja",
+  "Width": 50,
+  "Height": 50,
+  "PlayerStartX": 10,
+  "PlayerStartY": 25,
+  "Landmarks": [
+    {
+      "Name": "Zegar",
+      "X": 42.5,
+      "Y": 25,
+      "AudioFile": "zegar.wav"
+    },
+    {
+      "Name": "Wentylator",
+      "X": 25,
+      "Y": 10,
+      "AudioFile": "wentylator.wav"
+    }
+  ],
+  "Walls": [
+    {
+      "StartX": 5,
+      "StartY": 20,
+      "EndX": 24.5,
+      "EndY": 20
+    },
+    {
+      "Type": "Door",
+      "IsOpen": true,
+      "StartX": 24.5,
+      "StartY": 20,
+      "EndX": 25.5,
+      "EndY": 20
+    },
+    {
+      "StartX": 25.5,
+      "StartY": 20,
+      "EndX": 47.5,
+      "EndY": 20
+    },
+    {
+      "StartX": 5,
+      "StartY": 30,
+      "EndX": 47.5,
+      "EndY": 30
+    },
+    {
+      "StartX": 5,
+      "StartY": 20,
+      "EndX": 5,
+      "EndY": 30
+    },
+    {
+      "StartX": 47.5,
+      "StartY": 20,
+      "EndX": 47.5,
+      "EndY": 30
+    },
+    {
+      "StartX": 22.5,
+      "StartY": 20,
+      "EndX": 22.5,
+      "EndY": 26.5
+    },
+    {
+      "Type": "Fence",
+      "StartX": 35,
+      "StartY": 23.5,
+      "EndX": 35,
+      "EndY": 30
+    }
+  ],
+
+  "Zones": [
+    {
+      "Name": "Hala",
+      "AmbientFile": "hala.wav",
+      "Areas": [
+        {
+          "X": 5,
+          "Y": 20,
+          "Width": 42.5,
+          "Height": 10
+        }
+      ]
+    },
+    {
+      "Name": "Na zewnątrz",
+      "AmbientFile": "ulica_tlo.wav",
+      "Areas": [
+        {
+          "X": 0,
+          "Y": 0,
+          "Width": 50,
+          "Height": 50
+        }
+      ]
+    }
+  ],
+
+  "MovingSources": [
+    {
+      "Name": "Pieszy",
+      "AudioFile": "pieszy.wav",
+      "Mode": "Loop",
+      "Speed": 1.4,
+      "Waypoints": [
+        {
+          "X": 8,
+          "Y": 15
+        },
+        {
+          "X": 45,
+          "Y": 15
+        }
+      ]
+    },
+    {
+      "Name": "Auto",
+      "AudioFile": "auto.wav",
+      "Mode": "OneWay",
+      "Speed": 10,
+      "PauseTime": 4,
+      "StartOffset": 2,
+      "Waypoints": [
+        {
+          "X": -10,
+          "Y": 42
+        },
+        {
+          "X": 60,
+          "Y": 42
+        }
+      ]
+    }
+  ],
+
+  "Goal": {
+    "Name": "Zegar",
+    "X": 42.5,
+    "Y": 25,
+    "Radius": 1.5
+  }
+}

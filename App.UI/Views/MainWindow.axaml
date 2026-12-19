@@ -1,0 +1,10 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        x:Class="App.UI.MainWindow"
+        Title="Nawigacja Audio"
+        Background="#1E1E1E"
+        Width="800" Height="600">
+    <!-- zawartość (bieżący widok: gra, później menu) ustawiana w kodzie -->
+</Window>

@@ -15,6 +15,9 @@ namespace App.Core
 
         public Point2D Position => new(X, Y);
 
+        //Wektor kierunku patrzenia
+        public Point2D Forward => new(Math.Cos(Rotation * Math.PI / 180.0), Math.Sin(Rotation * Math.PI / 180.0));
+
         //Kąt do celu wzgledem kierunku patrzenia
         public double RelativeAngleTo(Point2D target)
         {

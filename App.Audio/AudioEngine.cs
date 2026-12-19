@@ -1,16 +1,21 @@
-﻿using OpenTK.Audio.OpenAL;
+﻿using App.Core;
+using OpenTK.Audio.OpenAL;
 
 namespace App.Audio
 {
-    public class AudioEngine
+    public class AudioEngine : IDisposable
     {
         private ALDevice _device;
         private ALContext _context;
 
+        //Każde źródło ma WŁASNY bufor (1:1) - zapamiętany, żeby można było oba zwolnić
+        //(przy współdzieleniu buforów RemoveSound usunąłby bufor innym źródłom)
+        private readonly Dictionary<int, int> _sourceBuffers = new Dictionary<int, int>();
+
         //Zasięgi źródeł w metrach (2 i 800px / 20)
-        public const float DefaultReferenceDistance = 1f;
-        public const float DefaultMaxDistance = 40f;
-        public const float DefaultRolloffFactor = 0.5f;
+        public const float DefaultReferenceDistance = (float)SoundPropagation.ReferenceDistance;
+        public const float DefaultMaxDistance = (float)SoundPropagation.MaxDistance;
+        public const float DefaultRolloffFactor = (float)SoundPropagation.RolloffFactor;
 
         public void Initialize()
         {
@@ -18,7 +23,7 @@ namespace App.Audio
             _device = ALC.OpenDevice(null);
 
             //Utworzenie i aktywacja kontekstu OpenAL
-            _context = ALC.CreateContext(_device, (int[])null);
+            _context = ALC.CreateContext(_device, (int[]?)null);
             ALC.MakeContextCurrent(_context);
 
             //Model zasięgu dźwięku (liniowe wygaszanie z ograniczeniem)
@@ -39,7 +44,7 @@ namespace App.Audio
             AL.Listener(ALListenerfv.Orientation, ref orientation[0]);
         }
 
-        //Tworzy zapętlone źródło dźwięku (punkt orientacyjny) w danym miejscu
+        //Tworzy zapętlone źródło dźwięku (punkt orientacyjny) w danym miejscu (jeszcze nie gra)
         public int AddLoopingSoundSource(string filePath, double x, double y, float referenceDistance = DefaultReferenceDistance, float maxDistance = DefaultMaxDistance)
         {
             if (!File.Exists(filePath)) return -1;
@@ -83,8 +88,20 @@ namespace App.Audio
 
             AL.Source(source, ALSourcef.RolloffFactor, DefaultRolloffFactor);
 
-            AL.SourcePlay(source);
+            _sourceBuffers[source] = buffer;
+            return source;
+        }
 
+        //Tworzy zapętlony dźwięk tła strefy
+        public int AddAmbientSource(string filePath)
+        {
+            int source = AddLoopingSoundSource(filePath, 0, 0);
+
+            if (source != -1)
+            {
+                AL.Source(source, ALSourceb.SourceRelative, true);
+                AL.Source(source, ALSourcef.RolloffFactor, 0f);
+            }
             return source;
         }
 
@@ -151,6 +168,7 @@ namespace App.Audio
                 AL.Source(source, ALSourcef.RolloffFactor, 0f);
             }
 
+            _sourceBuffers[source] = buffer;
             return source;
         }
 
@@ -163,6 +181,24 @@ namespace App.Audio
             } 
         }
 
+        //Odtworzenie od początku, także gdy dźwięk jeszcze gra (np. kolejny krok)
+        public void ReplaySound(int sourceId)
+        {
+            if (sourceId != -1)
+            {
+                AL.SourcePlay(sourceId);
+            }
+        }
+
+        //Wstrzymanie dźwięku (PlaySound wznowi go od tego samego miejsca)
+        public void PauseSound(int sourceId)
+        {
+            if (sourceId != -1)
+            {
+                AL.SourcePause(sourceId);
+            }
+        }
+
         //Odtworzenie dźwięku jednorazowego w podanym miejscu
         public void PlaySoundAt(int sourceId, double x, double y)
         {
@@ -173,7 +209,7 @@ namespace App.Audio
             }
         }
 
-        //Odtworzenie dźwięku jednorazowego, jeśli jeszcze nie gra
+        //Odtworzenie dźwięku jednorazowego albo w petli, jeśli jeszcze nie gra
         public void PlaySound(int sourceId)
         {
             if (sourceId != -1)
@@ -184,6 +220,40 @@ namespace App.Audio
                 {
                     AL.SourcePlay(sourceId);
                 }
+            }
+        }
+
+        //Usunięcie źródła i jego bufora (np. przy wyjściu z mapy)
+        public void RemoveSound(int sourceId)
+        {
+            if (!_sourceBuffers.TryGetValue(sourceId, out int buffer))
+                return;
+
+            AL.SourceStop(sourceId);
+            AL.Source(sourceId, ALSourcei.Buffer, 0); //odpięcie bufora - inaczej OpenAL nie pozwoli go usunąć
+            AL.DeleteSource(sourceId);
+            AL.DeleteBuffer(buffer);
+
+            _sourceBuffers.Remove(sourceId);
+        }
+
+        //Zwolnienie wszystkich dźwięków i zamknięcie urządzenia (przy zamykaniu programu)
+        public void Dispose()
+        {
+            foreach (int sourceId in _sourceBuffers.Keys.ToList())
+                RemoveSound(sourceId);
+
+            if (_context != ALContext.Null)
+            {
+                ALC.MakeContextCurrent(ALContext.Null);
+                ALC.DestroyContext(_context);
+                _context = ALContext.Null;
+            }
+
+            if (_device != ALDevice.Null)
+            {
+                ALC.CloseDevice(_device);
+                _device = ALDevice.Null;
             }
         }
     }

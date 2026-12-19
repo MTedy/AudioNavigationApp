@@ -1,0 +1,103 @@
+{
+  "MapName": "Ulica",
+  "Width": 40,
+  "Height": 26,
+  "PlayerStartX": 6,
+  "PlayerStartY": 2,
+  "Landmarks": [
+    {
+      "Name": "Sygnalizator",
+      "X": 20,
+      "Y": 3.5,
+      "AudioFile": "sygnalizator.wav"
+    },
+    {
+      "Name": "Fontanna",
+      "X": 20,
+      "Y": 20,
+      "AudioFile": "fontanna.wav"
+    },
+    {
+      "Name": "Plac zabaw",
+      "X": 35,
+      "Y": 23,
+      "AudioFile": "plac_zabaw.wav"
+    }
+  ],
+  "Walls": [
+    { "Type": "Fence", "StartX": 0, "StartY": 14, "EndX": 18, "EndY": 14 },
+    { "Type": "Fence", "StartX": 22, "StartY": 14, "EndX": 40, "EndY": 14 }
+  ],
+
+  "Zones": [
+    {
+      "Name": "Przejście dla pieszych",
+      "AmbientFile": "ulica_tlo.wav",
+      "Areas": [ { "X": 18, "Y": 4, "Width": 4, "Height": 7 } ]
+    },
+    {
+      "Name": "Jezdnia",
+      "AmbientFile": "ulica_tlo.wav",
+      "Areas": [ { "X": 0, "Y": 4, "Width": 40, "Height": 7 } ]
+    },
+    {
+      "Name": "Chodnik przy budynkach",
+      "AmbientFile": "ulica_tlo.wav",
+      "Areas": [ { "X": 0, "Y": 0, "Width": 40, "Height": 4 } ]
+    },
+    {
+      "Name": "Chodnik przy parku",
+      "AmbientFile": "ulica_tlo.wav",
+      "Areas": [ { "X": 0, "Y": 11, "Width": 40, "Height": 3 } ]
+    },
+    {
+      "Name": "Park",
+      "AmbientFile": "park_tlo.wav",
+      "Areas": [ { "X": 0, "Y": 14, "Width": 40, "Height": 12 } ]
+    }
+  ],
+
+  "MovingSources": [
+    {
+      "Name": "Pieszy",
+      "AudioFile": "pieszy.wav",
+      "Mode": "Loop",
+      "Speed": 1.4,
+      "Waypoints": [
+        { "X": 3, "Y": 12.5 },
+        { "X": 37, "Y": 12.5 }
+      ]
+    },
+    {
+      "Name": "Auto w prawo",
+      "AudioFile": "auto.wav",
+      "Mode": "OneWay",
+      "Speed": 10,
+      "PauseTime": 22,
+      "StartOffset": 0,
+      "Waypoints": [
+        { "X": -20, "Y": 9 },
+        { "X": 60, "Y": 9 }
+      ]
+    },
+    {
+      "Name": "Auto w lewo",
+      "AudioFile": "auto.wav",
+      "Mode": "OneWay",
+      "Speed": 10,
+      "PauseTime": 22,
+      "StartOffset": 23,
+      "Waypoints": [
+        { "X": 60, "Y": 6 },
+        { "X": -20, "Y": 6 }
+      ]
+    }
+  ],
+
+  "Goal": {
+    "Name": "Ławka",
+    "X": 28,
+    "Y": 20,
+    "Radius": 1.5
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "MapName": "Samouczek",
+  "Width": 12,
+  "Height": 10,
+  "PlayerStartX": 3,
+  "PlayerStartY": 5,
+  "Landmarks": [
+    {
+      "Name": "Zegar",
+      "X": 8.5,
+      "Y": 3,
+      "AudioFile": "zegar.wav"
+    }
+  ],
+  "Walls": [
+    { "StartX": 1, "StartY": 1, "EndX": 11, "EndY": 1 },
+    { "StartX": 1, "StartY": 9, "EndX": 11, "EndY": 9 },
+    { "StartX": 1, "StartY": 1, "EndX": 1, "EndY": 9 },
+    { "StartX": 11, "StartY": 1, "EndX": 11, "EndY": 9 },
+    { "StartX": 6, "StartY": 1, "EndX": 6, "EndY": 6 },
+    { "Type": "Door", "StartX": 6, "StartY": 6, "EndX": 6, "EndY": 7 },
+    { "StartX": 6, "StartY": 7, "EndX": 6, "EndY": 9 }
+  ],
+
+  "Zones": [
+    {
+      "Name": "Przedpokój",
+      "Areas": [ { "X": 1, "Y": 1, "Width": 5, "Height": 8 } ]
+    },
+    {
+      "Name": "Pokój",
+      "Areas": [ { "X": 6, "Y": 1, "Width": 5, "Height": 8 } ]
+    }
+  ],
+
+  "MovingSources": [],
+
+  "Goal": {
+    "Name": "Zegar",
+    "X": 8.5,
+    "Y": 3,
+    "Radius": 1.5
+  }
+}
