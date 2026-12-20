@@ -13,10 +13,26 @@ namespace App.Core
         //Model odległości OpenAL
         public const double ReferenceDistance = 1.0; //m
         public const double MaxDistance = 40.0; //m
-        public const double RolloffFactor = 0.5; //-3 dB na podwojenie odległości
+        public const double RolloffFactor = 0.5; //-3 dB na podwojenie odległości (zasięg Far, domyślny w obliczeniach)
+
+        //Zasięg dźwięku (SoundRange) -> rolloff; ten sam musi dostać OpenAL, inaczej głośność skacze przy zmianie drogi
+        public const double NearRolloff = 1.2;   //5 m: -17 dB, 15 m: -28 dB
+        public const double MediumRolloff = 0.85; //5 m: -12 dB, 15 m: -20 dB
+        public const double FarRolloff = RolloffFactor; //5 m: -7 dB, 15 m: -12 dB
+        public const SoundRange DefaultRange = SoundRange.Medium; //dźwięk spoza katalogu
+
+        public static double RolloffFor(SoundRange range)
+        {
+            return range switch
+            {
+                SoundRange.Near => NearRolloff,
+                SoundRange.Far => FarRolloff,
+                _ => MediumRolloff
+            };
+        }
 
         //Wyliczenie, jak dźwięk dociera do słuchacza
-        public static SoundPath Compute(Point2D listener, Point2D source, IReadOnlyList<Wall> walls)
+        public static SoundPath Compute(Point2D listener, Point2D source, IReadOnlyList<Wall> walls, double rolloff = RolloffFactor)
         {
             var (isOccluded, hasBarrier, gain) = FindBlockingWalls(listener, source, walls);
                         
@@ -30,7 +46,7 @@ namespace App.Core
 
             //Droga przez przeszkodę
             SoundPath best = new SoundPath(source, true, gain);
-            double bestLoudness = gain * DistanceGain(listener.DistanceTo(source));
+            double bestLoudness = gain * DistanceGain(listener.DistanceTo(source), rolloff);
 
             //Drogi naokoło
             foreach (var wall in walls)
@@ -43,15 +59,15 @@ namespace App.Core
 
                 Point2D? outStart = Geometry.GetCornerOutwardDirection(wall.Start, wall.End, walls, wall);
                 if (outStart != null)
-                    TryCorner(listener, source, wall.Start + outStart.Value * DiffractionOffset, walls, ref best, ref bestLoudness);
+                    TryCorner(listener, source, wall.Start + outStart.Value * DiffractionOffset, walls, rolloff, ref best, ref bestLoudness);
 
                 Point2D? outEnd = Geometry.GetCornerOutwardDirection(wall.End, wall.Start, walls, wall);
                 if (outEnd != null)
-                    TryCorner(listener, source, wall.End + outEnd.Value * DiffractionOffset, walls, ref best, ref bestLoudness);
+                    TryCorner(listener, source, wall.End + outEnd.Value * DiffractionOffset, walls, rolloff, ref best, ref bestLoudness);
 
                 //Zamknięte drzwi przepuszczają więcej niż ściana - dźwięk naprowadza na nie
                 if (wall.Type == WallType.Door)
-                    TryClosedDoor(listener, source, wall, walls, ref best, ref bestLoudness);
+                    TryClosedDoor(listener, source, wall, walls, rolloff, ref best, ref bestLoudness);
             }
             return best;
         }
@@ -82,14 +98,14 @@ namespace App.Core
         }
 
         //Głośność wynikajaca z odległości
-        public static double DistanceGain(double distance)
+        public static double DistanceGain(double distance, double rolloff = RolloffFactor)
         {
             double d = Math.Clamp(distance, ReferenceDistance, MaxDistance);
-            return Math.Pow(d / ReferenceDistance, -RolloffFactor);
+            return Math.Pow(d / ReferenceDistance, -rolloff);
         }
 
         //Droga słuchacz - róg - źródło
-        private static void TryCorner(Point2D listener, Point2D source, Point2D corner, IReadOnlyList<Wall> walls, ref SoundPath best, ref double bestLoudness)
+        private static void TryCorner(Point2D listener, Point2D source, Point2D corner, IReadOnlyList<Wall> walls, double rolloff, ref SoundPath best, ref double bestLoudness)
         {
             double toCorner = listener.DistanceTo(corner);
             if (toCorner < 1e-6)
@@ -109,7 +125,7 @@ namespace App.Core
             double gain = (1.0 - (1.0 - MinDiffractionGain) * angle / 180.0) * Math.Min(firstGain, secondGain);
 
             double pathLength = toCorner + corner.DistanceTo(source);
-            double loudness = gain * DistanceGain(pathLength);
+            double loudness = gain * DistanceGain(pathLength, rolloff);
 
             if (loudness <= bestLoudness)
                 return;
@@ -122,7 +138,7 @@ namespace App.Core
         }
 
         //Droga słuchacz - środek zamkniętych drzwi - źródło (drzwi jako "portal"); tylko gdy drzwi są między słuchaczem a źródłem
-        private static void TryClosedDoor(Point2D listener, Point2D source, Wall door, IReadOnlyList<Wall> walls, ref SoundPath best, ref double bestLoudness)
+        private static void TryClosedDoor(Point2D listener, Point2D source, Wall door, IReadOnlyList<Wall> walls, double rolloff, ref SoundPath best, ref double bestLoudness)
         {
             //słuchacz i źródło po przeciwnych stronach prostej drzwi (inaczej drzwi działałyby jak lustro)
             Point2D along = door.End - door.Start;
@@ -153,7 +169,7 @@ namespace App.Core
             double gain = (1.0 - (1.0 - MinDiffractionGain) * angle / 180.0) * transmission;
 
             double pathLength = toDoor + fromDoor;
-            double loudness = gain * DistanceGain(pathLength);
+            double loudness = gain * DistanceGain(pathLength, rolloff);
 
             if (loudness <= bestLoudness)
                 return;

@@ -45,7 +45,9 @@ namespace App.Audio
         }
 
         //Tworzy zapętlone źródło dźwięku (punkt orientacyjny) w danym miejscu (jeszcze nie gra)
-        public int AddLoopingSoundSource(string filePath, double x, double y, float referenceDistance = DefaultReferenceDistance, float maxDistance = DefaultMaxDistance)
+        //rolloff - jak szybko dźwięk cichnie z odległością (ten sam co w SoundPropagation dla tego źródła)
+        public int AddLoopingSoundSource(string filePath, double x, double y, float referenceDistance = DefaultReferenceDistance,
+            float maxDistance = DefaultMaxDistance, float rolloffFactor = DefaultRolloffFactor)
         {
             if (!File.Exists(filePath)) return -1;
 
@@ -86,7 +88,7 @@ namespace App.Audio
 
             AL.Source(source, ALSourcef.MaxDistance, maxDistance);
 
-            AL.Source(source, ALSourcef.RolloffFactor, DefaultRolloffFactor);
+            AL.Source(source, ALSourcef.RolloffFactor, rolloffFactor);
 
             _sourceBuffers[source] = buffer;
             return source;

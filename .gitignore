@@ -480,3 +480,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# serwer pośredniczący kreatora (proxy/): lokalny klucz i pliki narzędzia wrangler
+.dev.vars
+.wrangler/

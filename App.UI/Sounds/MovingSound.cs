@@ -10,14 +10,16 @@ namespace App.UI
     {
         public MovingSourceState State {  get; }
         public int SourceId { get; }
+        public double Rolloff { get; } //zasięg dźwięku (ten sam w OpenAL i w obliczeniach drogi)
 
         //wygładzona głośność z okluzji
         public double CurrentGain { get; set; } = 1.0;
 
-        public MovingSound(MovingSourceState state, int sourceId)
+        public MovingSound(MovingSourceState state, int sourceId, double rolloff)
         {
             State = state;
             SourceId = sourceId;
+            Rolloff = rolloff;
         }
     }
 }

@@ -8,8 +8,19 @@ namespace App.Core
     //Lista poprawnych map w folderze (do menu)
     public static class MapCatalog
     {
+        //Mapy z kolejnych folderów (np. wbudowane, potem własne gracza); brak folderu = brak map z niego
+        public static List<MapEntry> Find(params string[] folders)
+        {
+            var maps = new List<MapEntry>();
+
+            foreach (string folder in folders)
+                maps.AddRange(FindIn(folder));
+
+            return maps;
+        }
+
         //Pliki *.json posortowane po nazwie; błędne mapy pominięte (powód w oknie Output w VS)
-        public static List<MapEntry> Find(string folder)
+        private static List<MapEntry> FindIn(string folder)
         {
             var maps = new List<MapEntry>();
             string[] files;
@@ -27,8 +38,9 @@ namespace App.Core
                 return maps;
             }
 
-            //GetFiles nie gwarantuje kolejności
-            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+            //GetFiles nie gwarantuje kolejności; sort bez rozszerzenia ("mapa" przed "mapa-2" - łącznik jest przed kropką)
+            Array.Sort(files, (first, second) => StringComparer.OrdinalIgnoreCase.Compare(
+                Path.GetFileNameWithoutExtension(first), Path.GetFileNameWithoutExtension(second)));
 
             foreach (string file in files)
             {

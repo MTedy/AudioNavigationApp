@@ -1,0 +1,251 @@
+{
+  "type": "object",
+  "properties": {
+    "MapName": {
+      "type": "string"
+    },
+    "Width": {
+      "type": "number"
+    },
+    "Height": {
+      "type": "number"
+    },
+    "PlayerStartX": {
+      "type": "number"
+    },
+    "PlayerStartY": {
+      "type": "number"
+    },
+    "Walls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "StartX": {
+            "type": "number"
+          },
+          "StartY": {
+            "type": "number"
+          },
+          "EndX": {
+            "type": "number"
+          },
+          "EndY": {
+            "type": "number"
+          },
+          "Type": {
+            "type": "string",
+            "enum": [
+              "Wall",
+              "Fence"
+            ]
+          }
+        },
+        "required": [
+          "StartX",
+          "StartY",
+          "EndX",
+          "EndY",
+          "Type"
+        ]
+      }
+    },
+    "Doors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "StartX": {
+            "type": "number"
+          },
+          "StartY": {
+            "type": "number"
+          },
+          "EndX": {
+            "type": "number"
+          },
+          "EndY": {
+            "type": "number"
+          },
+          "IsOpen": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "StartX",
+          "StartY",
+          "EndX",
+          "EndY",
+          "IsOpen"
+        ]
+      }
+    },
+    "Landmarks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Name": {
+            "type": "string"
+          },
+          "X": {
+            "type": "number"
+          },
+          "Y": {
+            "type": "number"
+          },
+          "AudioFile": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "Name",
+          "X",
+          "Y",
+          "AudioFile"
+        ]
+      }
+    },
+    "Zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Name": {
+            "type": "string"
+          },
+          "AmbientFile": {
+            "type": "string"
+          },
+          "Areas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "X": {
+                  "type": "number"
+                },
+                "Y": {
+                  "type": "number"
+                },
+                "Width": {
+                  "type": "number"
+                },
+                "Height": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "X",
+                "Y",
+                "Width",
+                "Height"
+              ]
+            }
+          }
+        },
+        "required": [
+          "Name",
+          "AmbientFile",
+          "Areas"
+        ]
+      }
+    },
+    "MovingSources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Name": {
+            "type": "string"
+          },
+          "AudioFile": {
+            "type": "string"
+          },
+          "Mode": {
+            "type": "string",
+            "enum": [
+              "Loop",
+              "OneWay"
+            ]
+          },
+          "Speed": {
+            "type": "number"
+          },
+          "PauseTime": {
+            "type": "number"
+          },
+          "StartOffset": {
+            "type": "number"
+          },
+          "Waypoints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "X": {
+                  "type": "number"
+                },
+                "Y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "X",
+                "Y"
+              ]
+            }
+          }
+        },
+        "required": [
+          "Name",
+          "AudioFile",
+          "Mode",
+          "Speed",
+          "PauseTime",
+          "StartOffset",
+          "Waypoints"
+        ]
+      }
+    },
+    "Goal": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "Name": {
+          "type": "string"
+        },
+        "X": {
+          "type": "number"
+        },
+        "Y": {
+          "type": "number"
+        },
+        "Radius": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "Name",
+        "X",
+        "Y",
+        "Radius"
+      ]
+    }
+  },
+  "required": [
+    "MapName",
+    "Width",
+    "Height",
+    "PlayerStartX",
+    "PlayerStartY",
+    "Walls",
+    "Doors",
+    "Landmarks",
+    "Zones",
+    "MovingSources",
+    "Goal"
+  ]
+}

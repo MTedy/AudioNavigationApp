@@ -9,7 +9,8 @@
       "Name": "Zegar",
       "X": 8.5,
       "Y": 3,
-      "AudioFile": "zegar.wav"
+      "AudioFile": "zegar.wav",
+      "Range": "Far"
     }
   ],
   "Walls": [

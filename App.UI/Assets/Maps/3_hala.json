@@ -9,7 +9,8 @@
       "Name": "Zegar",
       "X": 42.5,
       "Y": 25,
-      "AudioFile": "zegar.wav"
+      "AudioFile": "zegar.wav",
+      "Range": "Far"
     },
     {
       "Name": "Wentylator",

@@ -48,6 +48,9 @@ namespace App.Core
                     {
                         return $"Punkt dźwiękowy -{landmark.Name}- nie ma pliku dźwiękowego";
                     }
+
+                    if (landmark.Range is SoundRange range && !Enum.IsDefined(range))
+                        return $"Punkt dźwiękowy -{landmark.Name}- ma nieznany zasięg";
                 }
             }
 
@@ -126,6 +129,9 @@ namespace App.Core
 
                     if (!Enum.IsDefined(source.Mode))
                         return $"Ruchome źródło -{source.Name}- ma nieznany tryb ruchu";
+
+                    if (source.Range is SoundRange range && !Enum.IsDefined(range))
+                        return $"Ruchome źródło -{source.Name}- ma nieznany zasięg";
 
                     if (source.Speed <= 0)
                         return $"Ruchome źródło -{source.Name}- musi mieć prędkość większą od zera";

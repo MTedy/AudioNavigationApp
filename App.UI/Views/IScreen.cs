@@ -10,4 +10,7 @@ public interface IScreen
 
     //zapomnienie wciśniętych klawiszy (utrata fokusu okna, zmiana widoku)
     void ResetInput();
+
+    //widok z polem tekstowym: Ctrl nie ucisza mowy (skróty edycji, prawy Alt przy polskich literach)
+    bool AllowsTextInput => false;
 }

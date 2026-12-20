@@ -18,6 +18,7 @@ public partial class GameView : UserControl, IScreen, IDisposable
 {
     private readonly AudioEngine _audioEngine; //silnik dźwięku przestrzennego
     private readonly Speaker _speaker; //komunikaty mowy (wspólne z oknem)
+    private readonly SoundCatalog? _soundCatalog; //zasięgi dźwięków (null = katalog nie wczytał się - zasięg domyślny)
     private readonly DispatcherTimer _gameLoop;
     private readonly Stopwatch _frameTimer = new Stopwatch();
 
@@ -49,12 +50,13 @@ public partial class GameView : UserControl, IScreen, IDisposable
     private const double AmbientFadeTime = 0.25; //s - tempo przenikania teł
     
 
-    public GameView(AudioEngine audioEngine, Speaker speaker, Map map, GameSettings settings)
+    public GameView(AudioEngine audioEngine, Speaker speaker, Map map, GameSettings settings, SoundCatalog? soundCatalog)
     {
         InitializeComponent();
 
         _audioEngine = audioEngine;
         _speaker = speaker;
+        _soundCatalog = soundCatalog;
         _world = new GameWorld(map, settings);
 
         //pętla gry (tworzona przed dźwiękami, żeby Dispose działał też przy błędzie wczytywania)
@@ -186,8 +188,10 @@ public partial class GameView : UserControl, IScreen, IDisposable
 
             MainCanvas.Children.Add(dot);
 
-            int sourceId = _audioEngine.AddLoopingSoundSource(AssetPaths.GetSoundPath(landmark.AudioFile), landmark.X, landmark.Y);
-            _landmarkSounds.Add(new LandmarkSound(landmark, sourceId));
+            double rolloff = RolloffFor(landmark.AudioFile, landmark.Range);
+            int sourceId = _audioEngine.AddLoopingSoundSource(AssetPaths.GetSoundPath(landmark.AudioFile), landmark.X, landmark.Y,
+                rolloffFactor: (float)rolloff);
+            _landmarkSounds.Add(new LandmarkSound(landmark, sourceId, rolloff));
         }
 
         //Ruchome źródła: trasa (przerywana linia), kropka i dźwięk
@@ -221,8 +225,10 @@ public partial class GameView : UserControl, IScreen, IDisposable
             MainCanvas.Children.Add(dot);
             _movingDots[moving] = dot;
 
-            int sourceId = _audioEngine.AddLoopingSoundSource(AssetPaths.GetSoundPath(source.AudioFile), moving.Position.X, moving.Position.Y);
-            _movingSounds.Add(new MovingSound(moving, sourceId));
+            double rolloff = RolloffFor(source.AudioFile, source.Range);
+            int sourceId = _audioEngine.AddLoopingSoundSource(AssetPaths.GetSoundPath(source.AudioFile), moving.Position.X, moving.Position.Y,
+                rolloffFactor: (float)rolloff);
+            _movingSounds.Add(new MovingSound(moving, sourceId, rolloff));
         }
         UpdateMovingDots();
 
@@ -369,6 +375,13 @@ public partial class GameView : UserControl, IScreen, IDisposable
         }      
     }
 
+    //zasięg dźwięku: nadpisanie w mapie, inaczej z katalogu, inaczej domyślny (np. własny plik spoza katalogu)
+    private double RolloffFor(string audioFile, SoundRange? range)
+    {
+        SoundRange resolved = range ?? _soundCatalog?.Find(audioFile)?.Range ?? SoundPropagation.DefaultRange;
+        return SoundPropagation.RolloffFor(resolved);
+    }
+
     //pozycja słuchacza oraz pozycja i głośność źródeł (okluzja i dyfrakcja)
     private void UpdateSoundSources(double deltaTime, bool snap)
     {
@@ -378,7 +391,7 @@ public partial class GameView : UserControl, IScreen, IDisposable
 
         foreach (var sound in _landmarkSounds)
         {
-            SoundPath path = SoundPropagation.Compute(player.Position, sound.Landmark.Position, _world.Map.Walls);
+            SoundPath path = SoundPropagation.Compute(player.Position, sound.Landmark.Position, _world.Map.Walls, sound.Rolloff);
 
             sound.CurrentGain = snap
                 ? path.Gain
@@ -391,7 +404,7 @@ public partial class GameView : UserControl, IScreen, IDisposable
         foreach (var sound in _movingSounds)
         {
             MovingSourceState moving = sound.State;
-            SoundPath path = SoundPropagation.Compute(player.Position, moving.Position, _world.Map.Walls);
+            SoundPath path = SoundPropagation.Compute(player.Position, moving.Position, _world.Map.Walls, sound.Rolloff);
 
             sound.CurrentGain = snap
                 ? path.Gain

@@ -1,0 +1,16 @@
+// Serwer pośredniczący kreatora map (Cloudflare Worker): klucz Gemini zostaje na serwerze, nie w programie.
+// Wdrożenie i klucz: patrz proxy/README.md
+{
+  "name": "nawigacja-audio-kreator",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": {
+    "ENABLED": "true" // "false" = wyłączenie usługi bez usuwania (np. po obronie)
+  },
+  "ratelimits": [
+    // limity przybliżone, liczone osobno w każdej lokalizacji Cloudflare; okres 10 albo 60 s
+    { "name": "PER_IP_LIMITER", "namespace_id": "4101", "simple": { "limit": 6, "period": 60 } },
+    { "name": "GLOBAL_LIMITER", "namespace_id": "4102", "simple": { "limit": 20, "period": 60 } }
+  ]
+}

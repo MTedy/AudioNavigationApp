@@ -11,6 +11,10 @@ namespace App.Core
         public string Name { get; set; } = string.Empty;
         public string AudioFile { get; set; } = string.Empty;
 
+        //zasięg dźwięku; null = z katalogu dźwięków
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public SoundRange? Range { get; set; }
+
         //Punkty trasy (mogą leżeć poza mapą, np. ulica za krawędzią)
         public List<Point2D> Waypoints { get; set; } = new List<Point2D>();
 

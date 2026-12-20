@@ -1,0 +1,40 @@
+[
+  { "File": "zegar.wav", "Name": "Zegar", "Role": "Landmark", "Range": "Near", "Category": "Wewnątrz", "Description": "ciągły; cichy; tykanie zegara" },
+  { "File": "zegar_wahadlowy.wav", "Name": "Zegar wahadłowy", "Role": "Landmark", "Range": "Near", "Category": "Wewnątrz", "Description": "ciągły; cichy; wolne tik-tak zegara ściennego" },
+  { "File": "lodowka.wav", "Name": "Lodówka", "Role": "Landmark", "Range": "Near", "Category": "Wewnątrz", "Description": "ciągły; cichy; niskie buczenie lodówki w kuchni" },
+  { "File": "pralka.wav", "Name": "Pralka", "Role": "Landmark", "Range": "Near", "Category": "Wewnątrz", "Description": "ciągły; umiarkowany; pralka w trakcie prania, łazienka" },
+  { "File": "zmywarka.wav", "Name": "Zmywarka", "Role": "Landmark", "Range": "Near", "Category": "Wewnątrz", "Description": "ciągły; cichy; szum zmywarki w kuchni" },
+  { "File": "kran.wav", "Name": "Kapiący kran", "Role": "Landmark", "Range": "Near", "Category": "Wewnątrz", "Description": "ciągły; cichy; krople kapiące z kranu, kuchnia lub łazienka" },
+  { "File": "akwarium.wav", "Name": "Akwarium", "Role": "Landmark", "Range": "Near", "Category": "Wewnątrz", "Description": "ciągły; cichy; bulgotanie filtra akwarium" },
+  { "File": "radio.wav", "Name": "Radio", "Role": "Landmark", "Range": "Medium", "Category": "Wewnątrz", "Description": "ciągły; umiarkowany; szumy strojonego radia" },
+  { "File": "czajnik.wav", "Name": "Gotująca się woda", "Role": "Landmark", "Range": "Near", "Category": "Wewnątrz", "Description": "ciągły; umiarkowany; bulgotanie wody na kuchence" },
+  { "File": "kot.wav", "Name": "Kot", "Role": "Landmark", "Range": "Near", "Category": "Wewnątrz", "Description": "ciągły; bardzo cichy; mruczący kot, tylko z bliska" },
+  { "File": "wentylator.wav", "Name": "Wentylator", "Role": "Landmark", "Range": "Medium", "Category": "Wewnątrz", "Description": "ciągły; głośny; szum dużego wentylatora, hala lub warsztat" },
+
+  { "File": "automat_napoje.wav", "Name": "Automat z napojami", "Role": "Landmark", "Range": "Near", "Category": "Budynki", "Description": "ciągły; cichy; buczenie automatu, korytarz lub poczekalnia" },
+  { "File": "schody_ruchome.wav", "Name": "Schody ruchome", "Role": "Landmark", "Range": "Medium", "Category": "Budynki", "Description": "ciągły; umiarkowany; mechanizm schodów ruchomych, galeria lub dworzec" },
+  { "File": "kasa_sklep.wav", "Name": "Kasa w sklepie", "Role": "Landmark", "Range": "Near", "Category": "Budynki", "Description": "ciągły; umiarkowany; piknięcia skanera przy kasie" },
+  { "File": "winda.wav", "Name": "Winda", "Role": "Landmark", "Range": "Medium", "Category": "Budynki", "Description": "okresowy, co ok. 20 s; umiarkowany; drzwi windy i dzwonek przyjazdu" },
+  { "File": "drzwi_automatyczne.wav", "Name": "Drzwi automatyczne", "Role": "Landmark", "Range": "Near", "Category": "Budynki", "Description": "okresowy, co ok. 15 s; cichy; rozsuwane drzwi wejściowe sklepu" },
+
+  { "File": "fontanna.wav", "Name": "Fontanna", "Role": "Landmark", "Range": "Far", "Category": "Zewnątrz", "Description": "ciągły; umiarkowany; szum wody w fontannie, park lub plac" },
+  { "File": "plac_zabaw.wav", "Name": "Plac zabaw", "Role": "Landmark", "Range": "Far", "Category": "Zewnątrz", "Description": "ciągły; umiarkowany; głosy bawiących się dzieci" },
+  { "File": "kos.wav", "Name": "Śpiewający kos", "Role": "Landmark", "Range": "Medium", "Category": "Zewnątrz", "Description": "ciągły z krótkimi przerwami; umiarkowany; ptak na drzewie; nie łączyć z tłem parku" },
+  { "File": "kawiarnia.wav", "Name": "Ogródek kawiarni", "Role": "Landmark", "Range": "Medium", "Category": "Zewnątrz", "Description": "ciągły; umiarkowany; rozmowy i brzęk naczyń przy stolikach" },
+  { "File": "muzyk_uliczny.wav", "Name": "Muzyk uliczny", "Role": "Landmark", "Range": "Far", "Category": "Zewnątrz", "Description": "ciągły; głośny; gitara i śpiew na deptaku" },
+  { "File": "autobus_postoj.wav", "Name": "Autobus na przystanku", "Role": "Landmark", "Range": "Far", "Category": "Zewnątrz", "Description": "ciągły; głośny; silnik autobusu na postoju" },
+  { "File": "sygnalizator.wav", "Name": "Sygnalizator", "Role": "Landmark", "Range": "Medium", "Category": "Zewnątrz", "Description": "ciągły; umiarkowany; piknięcia przy przejściu dla pieszych, cykl 30 s: 20 s wolne (czerwone), 10 s szybkie (zielone)" },
+  { "File": "pies.wav", "Name": "Szczekający pies", "Role": "Landmark", "Range": "Medium", "Category": "Zewnątrz", "Description": "okresowy, co ok. 15 s; głośny; pies za ogrodzeniem" },
+  { "File": "zegar_kosciol.wav", "Name": "Dzwon zegara", "Role": "Landmark", "Range": "Far", "Category": "Zewnątrz", "Description": "okresowy, co ok. 30 s; głośny; uderzenia dzwonu na wieży, słychać z daleka" },
+
+  { "File": "ulica_tlo.wav", "Name": "Ruch uliczny", "Role": "Ambient", "Category": "Zewnątrz", "Description": "ciągły; tło ulicy i jezdni" },
+  { "File": "park_tlo.wav", "Name": "Park", "Role": "Ambient", "Category": "Zewnątrz", "Description": "ciągły; tło parku, ptaki i wiatr" },
+  { "File": "plac_miejski.wav", "Name": "Plac miejski", "Role": "Ambient", "Category": "Zewnątrz", "Description": "ciągły; tło ruchliwego placu, ludzie i samochody" },
+  { "File": "tlum.wav", "Name": "Tłum", "Role": "Ambient", "Category": "Budynki", "Description": "ciągły; tło gwaru wielu osób, hol lub dworzec" },
+  { "File": "biuro.wav", "Name": "Biuro", "Role": "Ambient", "Category": "Budynki", "Description": "ciągły; tło biura lub poczekalni" },
+  { "File": "hala.wav", "Name": "Hala", "Role": "Ambient", "Category": "Budynki", "Description": "ciągły; tło dużego pustego pomieszczenia" },
+  { "File": "tlo_mieszkania.wav", "Name": "Mieszkanie", "Role": "Ambient", "Category": "Wewnątrz", "Description": "ciągły; ciche tło pokoju w mieszkaniu" },
+
+  { "File": "pieszy.wav", "Name": "Pieszy", "Role": "Moving", "Range": "Medium", "Category": "Zewnątrz", "Description": "ciągły; cichy; kroki idącej osoby, prędkość 1–1,5 m/s, chodnik lub korytarz" },
+  { "File": "auto.wav", "Name": "Samochód", "Role": "Moving", "Range": "Far", "Category": "Zewnątrz", "Description": "ciągły; głośny; jadący samochód, prędkość 8–14 m/s, tylko jezdnia, trasa poza mapą (OneWay)" }
+]

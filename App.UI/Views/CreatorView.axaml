@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="App.UI.CreatorView">
+    <!-- jedyny element widoczny dla czytnika ekranu to pole opisu; resztę mówi nasza mowa -->
+    <StackPanel Margin="24">
+        <TextBlock Text="Kreator map" FontSize="26" Foreground="White" Margin="0,0,0,8"
+                   AutomationProperties.AccessibilityView="Raw"/>
+        <TextBlock Text="Opisz miejsce: pomieszczenia, drzwi, dźwięki i cel."
+                   Foreground="Gray" AutomationProperties.AccessibilityView="Raw"/>
+        <TextBox Name="DescriptionBox" AutomationProperties.Name="Opis mapy"
+                 AcceptsReturn="False" TextWrapping="Wrap" MaxLength="1000" Height="140" Margin="0,8"/>
+        <TextBlock Name="StatusText" FontSize="16" Foreground="Orange"
+                   AutomationProperties.AccessibilityView="Raw"/>
+        <TextBlock Text="Enter – utwórz mapę, F2 – przeczytaj opis, F1 – pomoc, Escape – powrót"
+                   Foreground="Gray" Margin="0,16,0,0" AutomationProperties.AccessibilityView="Raw"/>
+    </StackPanel>
+</UserControl>

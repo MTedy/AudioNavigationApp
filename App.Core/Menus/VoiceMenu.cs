@@ -93,12 +93,13 @@ namespace App.Core
             }
         }
 
-        //Menu główne: "Wybierz mapę", "Ustawienia" i "Zakończ" (mapy są w osobnym menu)
+        //Menu główne: "Wybierz mapę", "Kreator map", "Ustawienia" i "Zakończ" (mapy są w osobnym menu)
         public static VoiceMenu CreateMainMenu()
         {
             var items = new List<VoiceMenuItem>
             {
                 new VoiceMenuItem(ChooseMapText, MenuCommand.ChooseMap),
+                new VoiceMenuItem(CreatorTexts.Title, MenuCommand.Creator),
                 new VoiceMenuItem(SettingsTitle, MenuCommand.Settings),
                 new VoiceMenuItem(QuitText, MenuCommand.Quit)
             };
@@ -134,18 +135,38 @@ namespace App.Core
             return new VoiceMenu(canResume ? PauseTitle : GoalMenuTitle, items);
         }
 
-        //Ustawienia: wartości zmieniane strzałkami w lewo i w prawo, "Przywróć domyślne", "Powrót"
-        public static VoiceMenu CreateSettingsMenu(GameSettings settings)
+        //Ustawienia: wartości zmieniane strzałkami w lewo i w prawo, klucz API, "Przywróć domyślne", "Powrót"
+        public static VoiceMenu CreateSettingsMenu(GameSettings settings, bool hasApiKey = false)
         {
             var items = new List<VoiceMenuItem>();
 
             foreach (SettingKind kind in new[] { SettingKind.MoveSpeed, SettingKind.StepLength, SettingKind.StepVolume })
                 items.Add(new VoiceMenuItem(SettingsText.FormatItem(settings, kind), MenuCommand.None, Setting: kind));
 
+            //klucz do kreatora map: Enter wkleja go ze schowka (samego klucza nigdy nie czytamy)
+            items.Add(new VoiceMenuItem(hasApiKey ? CreatorTexts.ApiKeySet : CreatorTexts.ApiKeyMissing, MenuCommand.ApiKey));
+            if (hasApiKey)
+                items.Add(new VoiceMenuItem(CreatorTexts.DeleteApiKeyText, MenuCommand.DeleteApiKey));
+
             items.Add(new VoiceMenuItem(ResetSettingsText, MenuCommand.ResetSettings));
             items.Add(new VoiceMenuItem(BackText, MenuCommand.Back));
 
             return new VoiceMenu(SettingsTitle, items, hint: SettingsHint);
+        }
+
+        //Wynik kreatora: podsumowanie mapy jako informacja przed pozycjami; "Wróć do opisu" = Escape
+        public static VoiceMenu CreateCreatorResultMenu(string summary)
+        {
+            var items = new List<VoiceMenuItem>
+            {
+                new VoiceMenuItem(CreatorTexts.SaveAndPlayText, MenuCommand.SaveAndPlay),
+                new VoiceMenuItem(CreatorTexts.SaveText, MenuCommand.SaveMap),
+                new VoiceMenuItem(CreatorTexts.RepeatSummaryText, MenuCommand.RepeatSummary),
+                new VoiceMenuItem(CreatorTexts.BackToDescriptionText, MenuCommand.Back),
+                new VoiceMenuItem(CreatorTexts.DiscardText, MenuCommand.DiscardMap)
+            };
+
+            return new VoiceMenu(CreatorTexts.ResultTitle, items, summary);
         }
     }
 }

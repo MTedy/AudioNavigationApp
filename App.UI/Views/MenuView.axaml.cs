@@ -80,10 +80,11 @@ public partial class MenuView : UserControl, IScreen
         RefreshSelection();
     }
 
-    //zapowiedź menu (z podpowiedzią klawiszy przy pierwszym wejściu)
-    public void Announce(bool includeHint)
+    //zapowiedź menu (z podpowiedzią klawiszy przy pierwszym wejściu); prefix = wcześniejszy komunikat, np. "Mapa zapisana."
+    public void Announce(bool includeHint, string? prefix = null)
     {
-        _speaker.Speak(_menu.IntroText(includeHint));
+        string intro = _menu.IntroText(includeHint);
+        _speaker.Speak(prefix != null ? $"{prefix} {intro}" : intro);
     }
 
     //nowe wartości ustawień na ekranie (np. po "Przywróć domyślne")
